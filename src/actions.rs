@@ -51,6 +51,7 @@ actions!(
         ExportPng,
         ExportTga,
         QuickLook,
+        RestartToUpdate,
         CopyEntries,
         CutEntries,
         PasteEntries,

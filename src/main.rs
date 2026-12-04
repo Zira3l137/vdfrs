@@ -26,6 +26,7 @@ mod settings;
 mod shell;
 mod task;
 mod tree;
+mod update;
 mod viewer;
 mod workspace;
 
@@ -280,6 +281,8 @@ fn run_app(run: Run) {
                 };
                 gpui_kit::open_window(options, cx, |window, cx| {
                     appearance::apply(window, cx);
+                    update::clean_up();
+                    update::check(window, cx);
                     cx.new(|cx| Workspace::new(startup, window, cx))
                 })
                 .map(drop)

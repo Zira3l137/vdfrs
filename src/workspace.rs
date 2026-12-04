@@ -325,6 +325,33 @@ impl Workspace {
         }
     }
 
+    /// Starts the updated program with the archives open here, then quits. Not while an archive
+    /// has unsaved changes: they would be lost without asking.
+    fn restart_to_update(
+        &mut self,
+        _: &RestartToUpdate,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.tabs.iter().any(|tab| tab.read(cx).archive().is_dirty()) {
+            let note = "Save or close the archives with unsaved changes, then restart.";
+            window.push_notification(Notification::warning(note), cx);
+            return;
+        }
+        let archives = self
+            .tabs
+            .iter()
+            .filter_map(|tab| tab.read(cx).archive().path().map(Path::to_path_buf))
+            .collect();
+        match crate::update::relaunch(archives) {
+            Ok(()) => cx.quit(),
+            Err(error) => {
+                let note = Notification::error(format!("Cannot restart vdfrs: {error}"));
+                window.push_notification(note, cx);
+            }
+        }
+    }
+
     fn toggle_theme(&mut self, _: &ToggleTheme, window: &mut Window, cx: &mut Context<Self>) {
         let theme = if cx.theme().is_dark() { ThemeChoice::Light } else { ThemeChoice::Dark };
         crate::appearance::change(window, cx, |prefs| prefs.theme = theme);
@@ -565,6 +592,7 @@ impl Render for Workspace {
             .on_action(cx.listener(Self::open_archive))
             .on_action(cx.listener(Self::new_archive))
             .on_action(cx.listener(Self::quit))
+            .on_action(cx.listener(Self::restart_to_update))
             .on_action(cx.listener(Self::toggle_theme))
             .on_action(
                 cx.listener(|this, _: &CloseTab, window, cx| {

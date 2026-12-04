@@ -70,6 +70,8 @@ rendering and layout; `--no-default-features` builds it on Zed's GPUI instead.
   Mica and Mica Alt window materials, which tint the window with the desktop's wallpaper. The
   choice is kept in `vdfrs/settings.toml` in your config folder (`%APPDATA%` on Windows,
   `~/.config` on Linux).
+- **Updates.** Each time it opens, the explorer asks GitHub for the latest release, and offers to
+  download it, put it in place of itself and restart with the same archives.
 
 <table>
   <tr>
