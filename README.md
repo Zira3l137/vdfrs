@@ -142,6 +142,7 @@ vdfrs new _work                               # a new archive in the explorer, u
 | Ctrl+S / Ctrl+Shift+S               | Save, save as                           |
 | Ctrl+F                              | Search                                  |
 | Enter / Backspace                   | Open the selection / go up              |
+| Space                               | View the selected file, and close it    |
 | Alt+Left / Alt+Right / Alt+Up       | Back, forward, up                       |
 | Arrows, Home, End, Page Up/Down     | Move the selection; with Shift, extend  |
 | Ctrl+A                              | Select all                              |
@@ -151,7 +152,7 @@ vdfrs new _work                               # a new archive in the explorer, u
 | Ctrl+Shift+N                        | New folder                              |
 | Ctrl+E / Ctrl+Shift+E               | Extract the selection, extract all      |
 | Alt+P                               | Show or hide the preview                |
-| Esc                                 | Cancel a rename, clear the search, then the selection |
+| Esc                                 | Close the viewer, cancel a rename, clear the search, then the selection |
 
 On macOS, Cmd takes the place of Ctrl.
 

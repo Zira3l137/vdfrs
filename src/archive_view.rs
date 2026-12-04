@@ -146,6 +146,7 @@ pub struct ArchiveView {
     pub(crate) tree_scroll: UniformListScrollHandle,
     pub(crate) rename: Option<Rename>,
     pub(crate) preview: Preview,
+    pub(crate) viewer: Option<crate::viewer::Viewer>,
     pub(crate) show_preview: bool,
     pub(crate) busy: Option<SharedString>,
     _task: Option<Task<()>>,
@@ -188,6 +189,7 @@ impl ArchiveView {
             tree_scroll: UniformListScrollHandle::new(),
             rename: None,
             preview: Preview::default(),
+            viewer: None,
             show_preview: true,
             busy: None,
             _task: None,
@@ -285,6 +287,7 @@ impl ArchiveView {
         );
         self.selection = selection.into();
         self.update_preview(window, cx);
+        self.follow_viewer(window, cx);
         cx.notify();
     }
 
@@ -770,6 +773,9 @@ impl ArchiveView {
     }
 
     fn cancel(&mut self, _: &Cancel, window: &mut Window, cx: &mut Context<Self>) {
+        if self.close_viewer(window, cx) {
+            return;
+        }
         if self.rename.is_some() {
             self.cancel_rename(window, cx);
         } else if !self.query.is_empty() {
@@ -1359,6 +1365,7 @@ impl Render for ArchiveView {
         #[cfg(windows)]
         let root = root.on_drag_move::<DraggedEntries>(cx.listener(Self::drag_moved));
         root.key_context(ARCHIVE)
+            .relative()
             .size_full()
             .bg(theme.background)
             .on_action(cx.listener(Self::save))
@@ -1379,6 +1386,7 @@ impl Render for ArchiveView {
             .on_action(cx.listener(Self::export_png))
             .on_action(cx.listener(Self::export_tga))
             .on_action(cx.listener(Self::cancel))
+            .on_action(cx.listener(Self::quick_look))
             .child(self.render_toolbar(cx))
             .child(
                 h_resizable("archive-split")
@@ -1444,6 +1452,7 @@ impl Render for ArchiveView {
                     ),
             )
             .child(self.render_status(cx))
+            .when(self.viewer.is_some(), |this| this.child(self.render_viewer(window, cx)))
     }
 }
 

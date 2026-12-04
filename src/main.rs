@@ -26,6 +26,7 @@ mod settings;
 mod shell;
 mod task;
 mod tree;
+mod viewer;
 mod workspace;
 
 use std::borrow::Cow;
@@ -80,7 +81,9 @@ gpui_kit::assets::icon_assets!(
         FolderPlus,
         Footprints,
         Layers,
+        Maximize,
         MessageSquareText,
+        Minimize,
         Moon,
         Music,
         Package,
