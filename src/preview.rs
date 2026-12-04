@@ -280,6 +280,10 @@ impl ArchiveView {
             ("Game", game_name(options.game).to_string()),
             ("Compression", if options.compressed { "Union (zlib)" } else { "None" }.to_string()),
             ("Comment", options.comment.clone()),
+            (
+                "Time",
+                options.time.map_or("The newest file's, when saved".into(), format::timestamp),
+            ),
         ];
         if let Some(path) = self.archive.path() {
             rows.push(("Location", path.display().to_string()));

@@ -58,7 +58,8 @@ rendering and layout; `--no-default-features` builds it on Zed's GPUI instead.
 - **Editing.** New folders, inline rename, delete, cut, copy and paste between any archives, and
   undo and redo for all of them.
 - **Saving.** Writes the archive back with the header it had: the game's signature, the comment,
-  and Union's compression. Archive settings change those. A save goes to a file beside the
+  Union's compression and the time. Archive settings change those; the time decides the order
+  the game reads archives in, so an archive's files can be made to win over another's. A save goes to a file beside the
   archive that then takes its place, so a failed save leaves the old archive whole.
 - **Extracting** the selection or the whole archive to a folder, in parallel.
 - **Exporting textures** as PNG or TGA from the right-click menu: the selected textures, and

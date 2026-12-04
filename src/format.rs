@@ -3,7 +3,10 @@
 use std::time::SystemTime;
 
 use chrono::DateTime;
+use chrono::Datelike as _;
 use chrono::Local;
+use chrono::NaiveDateTime;
+use chrono::TimeZone as _;
 
 pub fn size(bytes: u64) -> String {
     const UNITS: [&str; 4] = ["KB", "MB", "GB", "TB"];
@@ -44,6 +47,30 @@ pub fn time(time: SystemTime) -> String {
     DateTime::<Local>::from(time).format("%Y-%m-%d %H:%M").to_string()
 }
 
+const TIMESTAMP: &str = "%Y-%m-%d %H:%M:%S";
+
+/// A time to the second, as the archive settings show and take it.
+pub fn timestamp(time: SystemTime) -> String {
+    DateTime::<Local>::from(time).format(TIMESTAMP).to_string()
+}
+
+/// Reads a local time written as `timestamp` writes it, or without its seconds. A VDF stores DOS
+/// time, which only holds the years 1980 to 2107.
+pub fn parse_timestamp(text: &str) -> Result<SystemTime, String> {
+    let text = text.trim();
+    let naive = NaiveDateTime::parse_from_str(text, TIMESTAMP)
+        .or_else(|_| NaiveDateTime::parse_from_str(text, "%Y-%m-%d %H:%M"))
+        .map_err(|_| format!("\"{text}\" is not a time like 2002-11-29 18:30:00"))?;
+    if !(1980..=2107).contains(&naive.year()) {
+        return Err("an archive's time must lie between 1980 and 2107".into());
+    }
+    let local = Local
+        .from_local_datetime(&naive)
+        .earliest()
+        .ok_or_else(|| format!("{text} does not exist here, the clocks skip it"))?;
+    Ok(local.into())
+}
+
 pub fn count(n: usize, one: &str, many: &str) -> String {
     format!("{} {}", grouped(n as u64), if n == 1 { one } else { many })
 }
@@ -62,5 +89,15 @@ mod tests {
         assert_eq!(grouped(39_001u64), "39,001");
         assert_eq!(grouped(1_234_567u64), "1,234,567");
         assert_eq!(count(20_000, "match", "matches"), "20,000 matches");
+    }
+
+    #[test]
+    fn timestamps() {
+        let time = parse_timestamp(" 2002-11-29 18:30:42 ").unwrap();
+        assert_eq!(timestamp(time), "2002-11-29 18:30:42");
+        assert_eq!(timestamp(parse_timestamp("2002-11-29 18:30").unwrap()), "2002-11-29 18:30:00");
+        assert!(parse_timestamp("1979-12-31 23:59:59").is_err());
+        assert!(parse_timestamp("2108-01-01 00:00:00").is_err());
+        assert!(parse_timestamp("yesterday").is_err());
     }
 }

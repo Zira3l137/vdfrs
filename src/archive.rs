@@ -127,10 +127,14 @@ impl Archive {
         let mut vfs = Vfs::new();
         vfs.mount_disk(path, Overwrite::Older)?;
         let nodes = vfs.nodes().count();
+        // Saving keeps the archive's time unless the settings change it: the game reads archives
+        // in order of it, so a save that moved it could change which files win.
+        let mut options = info.options();
+        options.time = Some(info.time);
         Ok(Self {
             vfs,
             path: Some(path.to_owned()),
-            options: info.options(),
+            options,
             load_time: start.elapsed(),
             nodes,
             ..Self::new()

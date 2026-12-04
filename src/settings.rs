@@ -1,6 +1,8 @@
 //! The dialogs: an archive's settings, what its header says when it is saved; the app's
 //! appearance; and Explorer integration.
 
+use std::time::SystemTime;
+
 use gpui_kit::AppContext as _;
 use gpui_kit::Context;
 use gpui_kit::Entity;
@@ -17,6 +19,7 @@ use gpui_kit::component::button::ButtonVariants as _;
 use gpui_kit::component::dialog::DialogFooter;
 use gpui_kit::component::form::Field;
 use gpui_kit::component::form::Form;
+use gpui_kit::component::h_flex;
 use gpui_kit::component::input::Input;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::notification::Notification;
@@ -30,6 +33,7 @@ use zenkit::vfs::DiskOptions;
 
 use crate::appearance;
 use crate::archive_view::ArchiveView;
+use crate::format;
 use crate::prefs::Material;
 use crate::prefs::Prefs;
 use crate::prefs::ThemeChoice;
@@ -39,14 +43,20 @@ pub struct SettingsForm {
     comment: Entity<InputState>,
     game: GameVersion,
     compressed: bool,
+    /// Whether the archive takes the time of its newest file when it is saved.
+    newest: bool,
+    time: Entity<InputState>,
 }
 
 impl SettingsForm {
-    fn options(&self, cx: &gpui_kit::App) -> DiskOptions {
+    fn options(&self, cx: &gpui_kit::App) -> Result<DiskOptions, String> {
         let mut options = DiskOptions::new(self.game);
         options.comment = self.comment.read(cx).value().to_string();
         options.compressed = self.compressed;
-        options
+        if !self.newest {
+            options.time = Some(format::parse_timestamp(&self.time.read(cx).value())?);
+        }
+        Ok(options)
     }
 }
 
@@ -71,6 +81,47 @@ impl Render for SettingsForm {
                     .label("Comment")
                     .description("Up to 256 characters at the start of the file")
                     .child(Input::new(&self.comment)),
+            )
+            .child(
+                Field::new()
+                    .label("Time")
+                    .description(
+                        "The game reads archives in order of their time, and a newer archive's \
+                         files replace an older one's.",
+                    )
+                    .child(
+                        v_flex()
+                            .gap_2()
+                            .child(
+                                Switch::new("newest")
+                                    .label("Use the newest file's time when saving")
+                                    .checked(self.newest)
+                                    .on_change(cx.listener(|this, on: &bool, _, cx| {
+                                        this.newest = *on;
+                                        cx.notify();
+                                    })),
+                            )
+                            .child(
+                                h_flex()
+                                    .gap_2()
+                                    .child(
+                                        div()
+                                            .flex_1()
+                                            .child(Input::new(&self.time).disabled(self.newest)),
+                                    )
+                                    .child(
+                                        Button::new("now")
+                                            .label("Now")
+                                            .disabled(self.newest)
+                                            .on_click(cx.listener(|this, _, window, cx| {
+                                                let now = format::timestamp(SystemTime::now());
+                                                this.time.update(cx, |time, cx| {
+                                                    time.set_value(now, window, cx);
+                                                });
+                                            })),
+                                    ),
+                            ),
+                    ),
             )
             .child(
                 Field::new().label_indent(false).child(
@@ -98,10 +149,15 @@ impl Render for SettingsForm {
 
 pub fn open(view: Entity<ArchiveView>, window: &mut Window, cx: &mut gpui_kit::App) {
     let options = view.read(cx).archive().options().clone();
+    let time = format::timestamp(options.time.unwrap_or_else(SystemTime::now));
     let form = cx.new(|cx| SettingsForm {
         comment: cx.new(|cx| InputState::new(window, cx).default_value(options.comment.clone())),
         game: options.game,
         compressed: options.compressed,
+        newest: options.time.is_none(),
+        time: cx.new(|cx| {
+            InputState::new(window, cx).placeholder("2002-11-29 18:30:00").default_value(time)
+        }),
     });
     window.open_dialog(cx, move |dialog, _, cx| {
         let dialog = dialog.bg(crate::appearance::dialog_fill(cx));
@@ -113,10 +169,16 @@ pub fn open(view: Entity<ArchiveView>, window: &mut Window, cx: &mut gpui_kit::A
                     window.close_dialog(cx);
                 }))
                 .child(Button::new("apply").primary().label("Apply").on_click(
-                    move |_, window, cx| {
-                        let options = form.read(cx).options(cx);
-                        view.update(cx, |view, cx| view.set_options(options, cx));
-                        window.close_dialog(cx);
+                    move |_, window, cx| match form.read(cx).options(cx) {
+                        Ok(options) => {
+                            view.update(cx, |view, cx| view.set_options(options, cx));
+                            window.close_dialog(cx);
+                        }
+                        Err(reason) => {
+                            let note =
+                                Notification::error(format!("The time was not changed: {reason}"));
+                            window.push_notification(note, cx);
+                        }
                     },
                 )),
         )
