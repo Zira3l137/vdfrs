@@ -32,7 +32,8 @@ impl FileKind {
         let ext = name.rsplit_once('.').map_or("", |(_, ext)| ext).to_ascii_uppercase();
         match ext.as_str() {
             "TEX" => Self::Texture,
-            "TGA" | "BMP" | "PNG" | "JPG" | "JPEG" | "DDS" => Self::Image,
+            "TGA" | "BMP" | "PNG" | "JPG" | "JPEG" | "DDS" | "GIF" | "WEBP" | "TIF" | "TIFF"
+            | "ICO" => Self::Image,
             "MRM" | "MSH" | "3DS" | "ASC" => Self::Mesh,
             "MDH" | "MDM" | "MDL" => Self::Model,
             "MMB" | "MMS" => Self::Morph,

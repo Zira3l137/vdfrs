@@ -43,8 +43,12 @@ rendering and layout; `--no-default-features` builds it on Zed's GPUI instead.
 - **Search.** Searches the folder and everything below it as you type: part of a name, or a
   pattern like `*-C.TEX`. Stops at 20,000 matches.
 - **Preview.** Textures (`.TEX`) as pictures, decoded by the library, with their size, format and
-  mipmaps; scripts, model scripts and other text as text; anything else as a hex dump. Selecting a
-  folder shows what is in it; selecting nothing shows the archive's header and totals.
+  mipmaps; PNG, TGA, BMP, JPEG, GIF, WebP, TIFF, ICO and DDS pictures too; scripts, model scripts
+  and other text as text; anything else as a hex dump. Pictures show at their own size and scroll
+  when larger than the pane, or fit it. Selecting a folder shows what is in it; selecting nothing
+  shows the archive's header and totals.
+- **Viewer.** Space shows the selected file over the whole tab, larger, and follows the selection
+  as the arrows move it; it can take the whole screen. Space or Esc closes it.
 - **Drag and drop.**
   - Rows onto folders, the tree or the breadcrumbs move them; hold Ctrl (Cmd) or Alt to copy.
   - Rows onto another archive's tab copy them into the folder open there.

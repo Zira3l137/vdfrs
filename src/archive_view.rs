@@ -1353,7 +1353,7 @@ impl Focusable for ArchiveView {
 }
 
 impl Render for ArchiveView {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = cx.theme();
         let root = v_flex().id("archive-view");
         #[cfg(windows)]
@@ -1440,7 +1440,7 @@ impl Render for ArchiveView {
                             .visible(self.show_preview)
                             .size(px(360.))
                             .size_range(px(220.)..px(720.))
-                            .child(self.render_preview(cx)),
+                            .child(self.render_preview(window, cx)),
                     ),
             )
             .child(self.render_status(cx))

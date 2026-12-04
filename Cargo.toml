@@ -15,8 +15,19 @@ clap = { version = "4.6", features = ["derive"] }
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 dirs = "6"
 gpui-kit = "0.11"
-# GPUI draws images from `image` frames; the explorer hands it decoded textures.
-image = { version = "0.25", default-features = false, features = ["png", "tga"] }
+# GPUI draws images from `image` frames; the explorer hands it decoded textures, and reads the
+# common picture formats with it.
+image = { version = "0.25", default-features = false, features = [
+    "bmp",
+    "dds",
+    "gif",
+    "ico",
+    "jpeg",
+    "png",
+    "tga",
+    "tiff",
+    "webp",
+] }
 rayon = "1.12"
 serde = { version = "1", features = ["derive"] }
 smallvec = "1"
